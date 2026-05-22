@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC Pro</title>
+    <style>
+        /* Variáveis CSS para facilitar a manutenção de cores */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+
+            /* Cores dos status do IMC */
+            --abaixo: #3b82f6;
+            --normal: #10b981;
+            --sobrepeso: #f59e0b;
+            --obesidade: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Layout em duas colunas para telas maiores */
+        @media (min-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        h2,
+        h3 {
+            margin-top: 0;
+            color: var(--text-main);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Área de Resultado Avançada */
+        .result-box {
+            display: none;
+            /* Escondido até que o cálculo seja feito */
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        /* Lista de Histórico */
+        .history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .clear-btn {
+            background: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 5px;
+            width: auto;
+            margin-top: 10px;
+            text-decoration: underline;
+        }
+
+        .clear-btn:hover {
+            background: none;
+            color: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="card">
+            <h2>Calculadora de IMC</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Descubra se o seu peso está ideal de forma rápida.
+            </p>
+
+            <div class="input-group">
+                <label for="peso">Seu Peso (kg)</label>
+                <input type="number" id="peso" class="input-field" step="0.1" placeholder="Ex: 75.4">
+            </div>
+
+            <div class="input-group">
+                <label for="altura">Sua Altura (m)</label>
+                <input type="number" id="altura" class="input-field" step="0.01" placeholder="Ex: 1.78">
+            </div>
+
+            <button onclick="processarIMC()">Calcular Agora</button>
+
+            <div id="resultBox" class="result-box">
+                <span id="resultBadge" class="badge">Normal</span>
+                <div id="resultValue" class="result-value">22.4</div>
+                <p id="resultText" style="margin: 5px 0 0 0; color: var(--text-muted); font-size: 14px;"></p>
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3>Seu Histórico</h3>
+                <ul id="historyList" class="history-list">
+                </ul>
+            </div>
+            <button onclick="limparHistorico()" class="clear-btn">Limpar histórico</button>
+        </div>
+    </div>
+
+    <script>
+        // Configurações de classificação, cores e mensagens amigáveis
+        const dadosIMC = {
+            abaixo: { texto: "Abaixo do peso", cor: "var(--abaixo)", msg: "Considere consultar um nutricionista." },
+            normal: { texto: "Peso ideal", cor: "var(--normal)", msg: "Excelente! Mantenha seus bons hábitos." },
+            sobrepeso: { texto: "Sobrepeso", cor: "var(--sobrepeso)", msg: "Atenção com a alimentação e exercícios." },
+            obesidade: { texto: "Obesidade", cor: "var(--obesidade)", msg: "É importante buscar orientação médica." }
+        };
+
+        // Executa ao carregar a página para preencher o histórico salvo anteriormente
+        window.onload = function () {
+            atualizarTelaHistorico();
+        };
+
+        function processarIMC() {
+            const peso = parseFloat(document.getElementById('peso').value);
+            const altura = parseFloat(document.getElementById('altura').value);
+
+            if (!peso || !altura || peso <= 0 || altura <= 0) {
+                alert("Por favor, preencha os campos com valores válidos!");
+                return;
+            }
+
+            const imc = peso / (altura * altura);
+            const classificacao = obterClassificacao(imc);
+
+            // 1. Atualiza e exibe o painel de resultados com animação
+            exibirResultado(imc, classificacao);
+
+            // 2. Salva a consulta atual no banco de dados do navegador (LocalStorage)
+            salvarNoHistorico(imc, classificacao);
+        }
+
+        function obterClassificacao(imc) {
+            if (imc < 18.5) return dadosIMC.abaixo;
+            if (imc < 25) return dadosIMC.normal;
+            if (imc < 30) return dadosIMC.sobrepeso;
+            return dadosIMC.obesidade;
+        }
+
+        function exibirResultado(imc, classe) {
+            const box = document.getElementById('resultBox');
+            const badge = document.getElementById('resultBadge');
+            const value = document.getElementById('resultValue');
+            const text = document.getElementById('resultText');
+
+            // Altera o visual baseado no resultado do IMC
+            box.style.display = "block";
+            box.style.backgroundColor = classe.cor + "15"; // Adiciona transparência à cor de fundo
+            badge.style.backgroundColor = classe.cor;
+            badge.innerText = classe.texto;
+            value.innerText = imc.toFixed(1);
+            value.style.color = classe.cor;
+            text.innerText = classe.msg;
+        }
+
+        // --- FUNÇÕES DE HISTÓRICO (LOCALSTORAGE) ---
+
+        function salvarNoHistorico(imc, classe) {
+            // Pega o histórico atual do localStorage ou cria um array vazio se não existir
+            let historico = JSON.parse(localStorage.getItem('historicoIMC')) || [];
+
+            // Cria o novo item com a data atual formatada
+            const novoItem = {
+                imc: imc.toFixed(1),
+                status: classe.texto,
+                data: new Date().toLocaleDateString('pt-BR')
+            };
+
+            // Adiciona no início da lista (para o mais recente aparecer primeiro)
+            historico.unshift(novoItem);
+
+            // Limita o histórico a guardar apenas os últimos 5 registros
+            if (historico.length > 5) historico.pop();
+
+            // Salva de volta no LocalStorage convertido em texto
+            localStorage.setItem('historicoIMC', JSON.stringify(historico));
+
+            // Atualiza o visual da lista
+            atualizarTelaHistorico();
+        }
+
+        function atualizarTelaHistorico() {
+            const lista = document.getElementById('historyList');
+            const historico = JSON.parse(localStorage.getItem('historicoIMC')) || [];
+
+            // Limpa a lista atual na tela
+            lista.innerHTML = "";
+
+            if (historico.length === 0) {
+                lista.innerHTML = `<li style="color: var(--text-muted); font-style: italic; font-size: 14px;">Nenhum cálculo recente encontrado.</li>`;
+                return;
+            }
+
+            // Reconstrói a lista item por item
+            historico.forEach(item => {
+                lista.innerHTML += `
+                <li class="history-item">
+                    <div>
+                        <strong>IMC: ${item.imc}</strong> <br>
+                        <small style="color: var(--text-muted);">${item.status}</small>
+                    </div>
+                    <span style="color: var(--text-muted); font-size: 12px;">${item.data}</span>
+                </li>
+            `;
+            });
+        }
+
+        function limparHistorico() {
+            localStorage.removeItem('historicoIMC');
+            atualizarTelaHistorico();
+        }
+    </script>
+
+</body>
+
+</html>
