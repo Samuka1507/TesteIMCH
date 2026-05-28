@@ -5,338 +5,470 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de IMC Pro com Modo Privado</title>
-
     <style>
-        /* O bloco <style> guarda o CSS, responsável pelo design e cores do site */
+        /* Abre o bloco de estilização CSS para aplicar o design visual dos elementos */
 
         :root {
-            /* Variáveis de cores para facilitar a manutenção visual do projeto */
+            /* Define pseudo-classe root para criar variáveis globais de CSS reutilizáveis */
             --primary: #4f46e5;
-            /* Roxo moderno para os botões principais */
+            /* Variável para a cor roxa padrão dos botões do sistema */
             --primary-hover: #4338ca;
-            /* Roxo escuro usado no efeito de passar o mouse */
+            /* Variável para o tom de roxo escuro usado no efeito do mouse */
             --background: #f3f4f6;
-            /* Cinza claro para o fundo da tela */
+            /* Variável para a cor cinza clara de fundo da página */
             --card-bg: #ffffff;
-            /* Branco para o fundo dos blocos (cards) */
+            /* Variável para a cor branca de fundo dos blocos de conteúdo */
             --text-main: #1f2937;
-            /* Cinza quase preto para textos importantes */
+            /* Variável para a cor cinza-escura das letras principais */
             --text-muted: #6b7280;
-            /* Cinza médio para textos secundários */
+            /* Variável para a cor cinza-média de textos secundários */
 
-            /* Cores dos blocos de acordo com a faixa do IMC */
+            /* Variáveis de cores dinâmicas para indicar o status do IMC mapeado */
             --abaixo: #3b82f6;
-            /* Azul */
+            /* Variável de cor azul dedicada ao status abaixo do peso */
             --normal: #10b981;
-            /* Verde */
+            /* Variável de cor verde dedicada ao status de peso ideal */
             --sobrepeso: #f59e0b;
-            /* Laranja */
+            /* Variável de cor laranja dedicada ao status de sobrepeso */
             --obesidade: #ef4444;
-            /* Vermelho */
+            /* Variável de cor vermelha dedicada ao status de obesidade */
         }
+
+        /* Fecha a declaração de variáveis no escopo global do :root */
 
         body {
-            /* Estiliza o corpo inteiro da página */
+            /* Inicia a estilização do corpo da página (tag body global) */
             font-family: 'Segoe UI', system-ui, sans-serif;
-            /* Define uma fonte limpa */
+            /* Define a família de fontes modernas para o site */
             background-color: var(--background);
-            /* Aplica o fundo cinza claro */
+            /* Aplica a cor cinza clara de fundo via variável */
             color: var(--text-main);
-            /* Aplica a cor padrão das letras */
+            /* Aplica a cor cinza-escura padrão para as letras */
             margin: 0;
-            /* Remove margens padrão */
+            /* Zera todas as margens externas padrões do body */
             padding: 20px;
-            /* Espaçamento interno de segurança nas bordas */
+            /* Adiciona espaçamento interno de segurança nas bordas */
             display: flex;
-            /* Liga o motor Flexbox de alinhamento */
+            /* Ativa o modelo de layout Flexbox para alinhamento */
             justify-content: center;
-            /* Centraliza o conteúdo na horizontal */
+            /* Centraliza o contêiner filho na horizontal */
             align-items: center;
-            /* Centraliza o conteúdo na vertical */
+            /* Centraliza o contêiner filho na vertical */
             min-height: 100vh;
-            /* Ocupa toda a altura visível da tela */
+            /* Força o corpo a ter no mínimo a altura total da tela */
         }
 
+        /* Fecha a estilização do elemento body */
+
         .app-container {
-            /* Caixa que segura a calculadora e o histórico juntos */
+            /* Inicia a estilização do contêiner principal do aplicativo */
             display: grid;
-            /* Ativa o modo Grid (divisão em colunas) */
+            /* Ativa o modelo de layout Grid (malha/grade de colunas) */
             grid-template-columns: 1fr;
-            /* Em celulares, tudo fica em uma única coluna */
+            /* Configuração padrão (celular): define uma única coluna inteira */
             gap: 20px;
-            /* Distância de 20px entre os blocos */
+            /* Define um espaçamento de 20px entre os blocos filhos */
             width: 100%;
-            /* Ocupa a largura máxima disponível */
+            /* Define que a largura ocupará todo o espaço disponível */
             max-width: 800px;
-            /* Impede que o site estique demais em telas grandes */
+            /* Limita a largura máxima em 800px para telas grandes */
         }
+
+        /* Fecha a estilização da classe .app-container */
 
         @media (min-width: 768px) {
 
-            /* Se a tela for maior que 768px (computadores): */
+            /* Abre uma regra de Media Query para telas com largura mínima de 768px */
             .app-container {
+                /* Alvo da modificação responsiva quando a regra for atendida */
                 grid-template-columns: 1fr 1fr;
-                /* Divide o layout em 2 colunas lado a lado */
+                /* Modifica a grade para exibir duas colunas iguais lado a lado */
             }
+
+            /* Fecha a modificação da classe dentro da Media Query */
         }
+
+        /* Fecha a regra de Media Query */
 
         .card {
-            /* Estilo dos blocos brancos (cards) */
+            /* Inicia a estilização dos blocos brancos de conteúdo (cards) */
             background: var(--card-bg);
-            /* Fundo branco */
+            /* Aplica a cor de fundo branca usando a variável CSS */
             padding: 30px;
-            /* Espaço interno para afastar o conteúdo das bordas */
+            /* Define o espaçamento interno do bloco em 30 pixels */
             border-radius: 16px;
-            /* Arredonda os cantos do bloco */
+            /* Arredonda os cantos do bloco com um raio de 16 pixels */
             position: relative;
-            /* Permite posicionar elementos filhos de forma absoluta dentro dele */
-            /* Efeito de sombra suave para dar sensação de flutuação */
+            /* Define posicionamento relativo para servir de âncora a itens absolutos */
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* Aplica um efeito de sombra suave dividida em duas camadas para dar profundidade */
         }
 
-        /* NOVO: Estilo do Botão do Olho (Modo Privado) */
+        /* Fecha a estilização da classe .card */
+
         .btn-privacidade {
+            /* Inicia a estilização do botão alternador de privacidade (ícone do olho) */
             position: absolute;
-            /* Desprende o botão do fluxo comum para posicioná-lo livremente */
+            /* Posiciona o botão de forma absoluta em relação ao card pai */
             top: 25px;
-            /* Distância de 25px do topo do card */
+            /* Fixa o botão a uma distância de 25 pixels do topo do card */
             right: 25px;
-            /* Distância de 25px da borda direita do card */
+            /* Fixa o botão a uma distância de 25 pixels da borda direita */
             background: #e5e7eb;
-            /* Fundo cinza clarinho */
+            /* Aplica uma cor de fundo cinza clara neutra */
             border: none;
-            /* Sem bordas */
+            /* Remove qualquer borda padrão que venha no elemento */
             width: 40px;
-            /* Largura do botão */
+            /* Define a largura exata do botão em 40 pixels */
             height: 40px;
-            /* Altura do botão (perfeitamente redondo) */
+            /* Define a altura exata do botão em 40 pixels */
             border-radius: 50%;
-            /* Força o botão a virar um círculo */
+            /* Define o raio de curvatura em 50% para torná-lo um círculo perfeito */
             font-size: 18px;
-            /* Tamanho do emoji de olho dentro dele */
+            /* Ajusta o tamanho do caractere/emoji interno para 18 pixels */
             display: flex;
-            /* Ativa flexbox interno */
+            /* Ativa o Flexbox interno para alinhar o conteúdo do botão */
             align-items: center;
-            /* Centraliza o emoji verticalmente */
+            /* Centraliza o ícone/emoji internamente na vertical */
             justify-content: center;
-            /* Centraliza o emoji horizontalmente */
+            /* Centraliza o ícone/emoji internamente na horizontal */
             cursor: pointer;
-            /* Muda o cursor para a mãozinha de clique */
+            /* Altera o ponteiro do mouse para o ícone de mãozinha de clique */
             transition: background 0.2s, transform 0.1s;
-            /* Transição suave */
+            /* Define o tempo de transição suave para efeitos de cor e tamanho */
         }
+
+        /* Fecha a estilização da classe .btn-privacidade */
 
         .btn-privacidade:hover {
+            /* Determina o comportamento visual quando o mouse passa por cima do botão */
             background: #d1d5db;
-            /* Cinza um pouco mais escuro ao passar o mouse */
+            /* Escurece a cor de fundo cinza para dar feedback visual */
         }
 
+        /* Fecha a regra de hover do botão de privacidade */
+
         .btn-privacidade:active {
+            /* Determina o comportamento visual no exato momento do clique do mouse */
             transform: scale(0.95);
-            /* Encolhe levemente ao ser clicado */
+            /* Reduz o botão para 95% do seu tamanho original (efeito físico) */
         }
+
+        /* Fecha a regra de active do botão de privacidade */
 
         h2,
         h3 {
+            /* Aplica estilização em grupo para as tags de título h2 e h3 */
             margin-top: 0;
+            /* Elimina a margem superior padrão dessas tags para evitar desalinhamento */
             color: var(--text-main);
+            /* Atribui a cor escura padrão definida na variável para os títulos */
             padding-right: 45px;
-            /* Abre espaço na direita para o título não bater no botão do olho */
+            /* Adiciona espaçamento na direita para o título não sobrepor o botão do olho */
         }
+
+        /* Fecha a estilização em grupo dos títulos */
 
         .input-group {
+            /* Inicia a estilização do contêiner que agrupa o rótulo e o campo de entrada */
             margin-bottom: 20px;
-            /* Distância entre um campo e outro */
+            /* Adiciona uma margem inferior de 20 pixels para separar os blocos */
         }
+
+        /* Fecha a estilização da classe .input-group */
 
         label {
+            /* Inicia a estilização do rótulo/legenda do campo de digitação */
             display: block;
+            /* Altera para bloco para que ocupe a linha inteira e empurre o input para baixo */
             margin-bottom: 6px;
+            /* Cria um espaçamento de 6 pixels entre o texto da legenda e o input */
             font-size: 14px;
+            /* Define o tamanho da fonte do rótulo como 14 pixels */
             font-weight: 600;
+            /* Configura o peso da fonte como negrito intermediário */
             color: var(--text-muted);
+            /* Aplica a cor cinza-média definida na variável */
         }
+
+        /* Fecha a estilização do elemento label */
 
         .input-field {
-            /* Caixa de texto onde o usuário digita */
+            /* Inicia a estilização das caixas de texto/entrada de dados */
             width: 100%;
+            /* Faz o campo ocupar 100% da largura do seu contêiner pai */
             padding: 12px 16px;
+            /* Adiciona espaçamento interno para afastar o texto digitado das bordas */
             border: 2px solid #e5e7eb;
+            /* Aplica uma borda fina sólida de cor cinza-clara */
             border-radius: 8px;
+            /* Arredonda os cantos da caixa de entrada com raio de 8 pixels */
             font-size: 16px;
+            /* Ajusta o tamanho da letra do texto digitado para 16 pixels */
             transition: border-color 0.2s;
+            /* Define uma animação suave de 0.2 segundos para a mudança de cor da borda */
             box-sizing: border-box;
+            /* Garante que o preenchimento e a borda fiquem inclusos na largura total */
         }
+
+        /* Fecha a estilização da classe .input-field */
 
         .input-field:focus {
+            /* Define o comportamento visual quando o usuário clica e foca na caixa de entrada */
             outline: none;
+            /* Remove a borda de destaque preta/azul nativa do navegador */
             border-color: var(--primary);
-            /* Borda fica roxa ao clicar na caixa */
+            /* Altera a cor da borda para o roxo principal da nossa variável */
         }
+
+        /* Fecha a regra de foco da caixa de entrada */
 
         .btn-calcular {
-            /* Botão principal de calcular */
+            /* Inicia a estilização do botão principal de execução do cálculo */
             width: 100%;
+            /* Define que o botão ocupará toda a largura disponível */
             padding: 14px;
+            /* Adiciona espaçamento interno vertical e horizontal de 14 pixels */
             background-color: var(--primary);
+            /* Define o fundo do botão com a cor roxa da variável */
             color: white;
+            /* Define a cor do texto interno do botão como branca */
             border: none;
+            /* Elimina as bordas cinzas padrões do navegador */
             border-radius: 8px;
+            /* Arredonda os cantos do botão com raio de 8 pixels */
             font-size: 16px;
+            /* Configura o tamanho do texto do botão para 16 pixels */
             font-weight: 600;
+            /* Define a fonte do botão em negrito */
             cursor: pointer;
+            /* Altera o cursor do mouse para o formato de mão de clique */
             transition: background-color 0.2s, transform 0.1s;
+            /* Configura transições suaves distintas para alteração de cor e efeito de clique */
         }
+
+        /* Fecha a estilização da classe .btn-calcular */
 
         .btn-calcular:hover {
+            /* Define o comportamento visual quando o mouse passa por cima do botão de calcular */
             background-color: var(--primary-hover);
+            /* Altera o fundo para o tom de roxo escuro da variável */
         }
 
+        /* Fecha a regra de hover do botão de calcular */
         .btn-calcular:active {
+            /* No exato milissegundo em que o usuário pressiona o clique do mouse */
             transform: scale(0.98);
+            /* O botão encolhe 2% simulando um clique mecânico real */
         }
+
+        /* Fecha a regra do botão de calcular ativo */
 
         .result-box {
             /* Caixa onde o resultado aparece (Começa oculta) */
             display: none;
+            /* 'none' faz o elemento sumir da tela até o cálculo ser feito */
             margin-top: 25px;
+            /* Distância de 25px do botão de calcular */
             padding: 20px;
+            /* Espaço interno para afastar as informações das bordas da caixa */
             border-radius: 12px;
+            /* Arredonda os cantos desta caixa interna */
             text-align: center;
+            /* Alinha textos e elementos no centro horizontalmente */
             animation: fadeIn 0.4s ease-out;
+            /* Ativa a animação de surgir na tela em 0.4 segundos */
         }
+
+        /* Fecha a classe result-box */
 
         .result-content {
-            /* Alinha o boneco e as notas lado a lado no centro */
+            /* Distribuição interna do resultado (Alinha boneco de um lado e números do outro) */
             display: flex;
+            /* Ativa o Flexbox para colocar itens lado a lado */
             align-items: center;
+            /* Alinha o boneco e o texto horizontalmente no meio */
             justify-content: center;
+            /* Centraliza o grupo todo no meio do bloco */
             gap: 20px;
+            /* Distância de 20px entre o boneco e o bloco de textos */
             margin-top: 10px;
+            /* Espaço de 10px acima desse bloco */
         }
+
+        /* Fecha a classe result-content */
 
         .avatar-display {
-            /* Estilo do Bonequinho grande */
+            /* Estilo do Bonequinho grande (Emoji) */
             font-size: 64px;
+            /* Aumenta o tamanho do emoji para ficar bem visível e grande */
             line-height: 1;
+            /* Evita que o emoji empurre linhas invisíveis para cima ou para baixo */
+            /* Ativa a animação chamada 'bounce' que dura 0.5s, vai e volta, e repete para sempre */
             animation: bounce 0.5s ease-in-out alternate infinite;
-            /* Faz o boneco pular */
         }
 
+        /* Fecha a classe avatar-display */
+
         @keyframes bounce {
+
+            /* Configura os passos da animação do pulinho do boneco */
             from {
                 transform: translateY(0);
             }
 
+            /* Posição inicial (no chão, sem deslocamento) */
             to {
                 transform: translateY(-8px);
             }
+
+            /* Posição final (sobe 8 pixels no eixo vertical Y) */
         }
 
+        /* Fecha a configuração da animação bounce */
+
         @keyframes fadeIn {
+
+            /* Configura os passos da animação de surgimento do painel de resultado */
             from {
                 opacity: 0;
                 transform: translateY(10px);
             }
 
+            /* Inicia 100% invisível e 10px abaixo */
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
+
+            /* Termina 100% visível na posição original */
         }
+
+        /* Fecha a configuração da animação fadeIn */
 
         .result-value {
-            /* Número grande do IMC */
+            /* O número grande do IMC (Ex: 24.5) */
             font-size: 36px;
+            /* Fonte bem grande para gerar destaque visual */
             font-weight: 800;
+            /* Aplica um negrito extra-forte na fonte */
             margin: 5px 0;
+            /* Margem de 5px acima/abaixo e zero nas laterais */
         }
+
+        /* Fecha a classe result-value */
 
         .badge {
-            /* Etiqueta colorida (Ex: PESO IDEAL) */
+            /* A etiqueta colorida (Ex: PESO IDEAL) */
             display: inline-block;
+            /* Permite aplicar margens e paddings mantendo-o na linha */
             padding: 6px 16px;
+            /* Espaçamento interno para parecer uma pílula/etiqueta */
             border-radius: 50px;
+            /* Cantos 100% arredondados (formato oval) */
             color: white;
+            /* Força a cor das letras a ser branca */
             font-weight: bold;
+            /* Aplica negrito nas letras */
             font-size: 14px;
+            /* Define um tamanho de letra menor */
             text-transform: uppercase;
+            /* Converte o texto para MAIÚSCULO automaticamente */
         }
+
+        /* Fecha a classe badge */
 
         .history-list {
-            /* Lista do histórico lateral */
+            /* Lista que segura os históricos */
             list-style: none;
+            /* Remove aquelas bolinhas pretas padrão de listas (ul) */
             padding: 0;
+            /* Reseta o recuo/espaçamento padrão da tag ul */
             margin: 0;
+            /* Reseta a margem externa padrão da tag ul */
             max-height: 300px;
+            /* Define uma altura máxima limite de 300px para o histórico */
             overflow-y: auto;
-            /* Cria barra de rolagem se passar de 5 itens */
+            /* Se passar de 5 itens salvos, cria uma barra de rolagem vertical */
         }
+
+        /* Fecha a classe history-list */
 
         .history-item {
-            /* Linha do histórico */
+            /* Cada linha individual do histórico de cálculos */
             display: flex;
+            /* Liga o flexbox para controle de alinhamento */
             justify-content: space-between;
+            /* Empurra os textos para a esquerda e a data para a direita */
             align-items: center;
+            /* Alinha os elementos verticalmente no centro da linha */
             padding: 12px 0;
+            /* Cria um espaço acima e abaixo de cada histórico */
             border-bottom: 1px solid #f3f4f6;
+            /* Cria uma linha divisória cinza clara entre as linhas */
             font-size: 14px;
+            /* Define o tamanho da letra do histórico */
         }
+
+        /* Fecha a classe history-item */
 
         .history-item:last-child {
+            /* Alvo específico: Seleciona apenas a última linha da lista */
             border-bottom: none;
-            /* Tira a linha do último item */
+            /* Remove a linha cinza do último item para não ficar sobrando */
         }
+
+        /* Fecha o seletor history-item:last-child */
 
         .clear-btn {
-            /* Botão invisível de limpar histórico */
+            /* Botão discreto de limpar o histórico */
             background: none;
+            /* Remove qualquer cor de fundo padrão de botões */
             color: var(--text-muted);
+            /* Pinta o texto com a cor cinza discreta das variáveis */
             font-size: 12px;
+            /* Letra pequena */
             padding: 5px;
+            /* Margem de clique interna pequena */
             width: auto;
+            /* Faz o botão ocupar apenas o tamanho exato do seu texto interno */
             margin-top: 10px;
+            /* Força uma distância de 10px da lista que está acima */
             text-decoration: underline;
+            /* Adiciona uma linha sublinhada no texto */
         }
 
+        /* Fecha a classe clear-btn */
+
         .clear-btn:hover {
+            /* Quando o usuário passa o mouse por cima do botão de limpar */
             background: none;
+            /* Mantém sem nenhuma cor de fundo */
             color: #ef4444;
-            /* Fica vermelho no hover */
+            /* Muda a cor do texto para vermelho, indicando exclusão/perigo */
         }
+
+        /* Fecha a classe clear-btn:hover */
     </style>
 </head>
 
 <body>
-
     <div class="app-container">
-
-        <div class="card">
-            <button id="btnPrivado" class="btn-privacidade" onclick="alternarModoPrivado()"
+        <div class="card"> <button id="btnPrivado" class="btn-privacidade" onclick="alternarModoPrivado()"
                 title="Alternar Modo Privado">👁️</button>
 
             <h2>Calculadora de IMC</h2>
             <p style="color: var(--text-muted); margin-bottom: 25px;">Descubra se o seu peso está ideal de forma rápida.
             </p>
+            <div class="input-group"> <label for="peso">Seu Peso (kg)</label> <input type="number" id="peso"
+                    class="input-field" step="0.1" placeholder="Ex: 75.4"> </div>
+            <div class="input-group"> <label for="altura">Sua Altura (m)</label> <input type="number" id="altura"
+                    class="input-field" step="0.01" placeholder="Ex: 1.78"> </div> <button class="btn-calcular"
+                onclick="processarIMC()">Calcular Agora</button>
 
-            <div class="input-group">
-                <label for="peso">Seu Peso (kg)</label>
-                <input type="number" id="peso" class="input-field" step="0.1" placeholder="Ex: 75.4">
-            </div>
-
-            <div class="input-group">
-                <label for="altura">Sua Altura (m)</label>
-                <input type="number" id="altura" class="input-field" step="0.01" placeholder="Ex: 1.78">
-            </div>
-
-            <button class="btn-calcular" onclick="processarIMC()">Calcular Agora</button>
-
-            <div id="resultBox" class="result-box">
-                <span id="resultBadge" class="badge">Normal</span>
-
+            <div id="resultBox" class="result-box"> <span id="resultBadge" class="badge">Normal</span>
                 <div class="result-content">
                     <div id="resultAvatar" class="avatar-display"></div>
-
                     <div>
                         <div id="resultValue" class="result-value"></div>
                         <p id="resultText" style="margin: 0; color: var(--text-muted); font-size: 14px;"></p>
@@ -344,181 +476,201 @@
                 </div>
             </div>
         </div>
-
         <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <h3>Seu Histórico</h3>
                 <ul id="historyList" class="history-list"></ul>
-            </div>
-            <button onclick="limparHistorico()" class="clear-btn">Limpar histórico</button>
+            </div> <button onclick="limparHistorico()" class="clear-btn">Limpar histórico</button>
         </div>
-
     </div>
-
-
     <script>
-        /* Dicionário centralizando as informações visuais e textuais do aplicativo */
+        /* O bloco <script> inicia os comandos em JavaScript para controlar a lógica da página */
+
+        /* Criamos um objeto centralizado mapeando os textos, cores, mensagens e bonecos de cada faixa de IMC */
         const dadosIMC = {
             abaixo: { texto: "Abaixo do peso", cor: "var(--abaixo)", msg: "Considere consultar um nutricionista.", avatar: "🦴" },
             normal: { texto: "Peso ideal", cor: "var(--normal)", msg: "Excelente! Mantenha seus bons hábitos.", avatar: "💪" },
             sobrepeso: { texto: "Sobrepeso", cor: "var(--sobrepeso)", msg: "Atenção com a alimentação e exercícios.", avatar: "🏃‍♂️" },
             obesidade: { texto: "Obesidade", cor: "var(--obesidade)", msg: "É importante buscar orientação médica.", avatar: "🍔" }
-        };
+        }; /* Fecha o objeto dadosIMC */
 
-        /* NOVO: Variável global que controla se o modo privado está Ativo (true) ou Desativado (false) */
+        /* Cria e inicia uma variável booleana global para saber se o modo privado está ativo (true) ou não (false) */
         let modoPrivadoAtivo = false;
 
-        /* Guarda o último IMC calculado na memória volátil para sabermos o número caso o usuário clique no olho depois de calcular */
+        /* Cria variáveis globais nulas para reter na memória volátil o último cálculo feito pelo usuário */
         let ultimoImcCalculado = null;
         let ultimaClassificacaoCalculada = null;
 
-        /* Roda automaticamente quando a página termina de carregar */
+        /* Monitora o carregamento do site. Assim que a página abrir 100%, executa a função anônima interna */
         window.onload = function () {
-            atualizarTelaHistorico(); // Desenha a lista de históricos gravada no navegador
-        };
+            atualizarTelaHistorico(); /* Atualiza a lista lateral buscando os registros salvos no computador */
+        }; /* Fecha o evento window.onload */
 
-        /* NOVO: Função que liga e desliga o Modo Privado quando o usuário clica no Olho */
+        /* Função executada ao clicar no botão do olho na interface do usuário */
         function alternarModoPrivado() {
-            // Inverte o valor da variável: se era falso vira verdadeiro, se era verdadeiro vira falso
+            // Inverte o estado da privacidade usando o operador lógico NOT (!)
             modoPrivadoAtivo = !modoPrivadoAtivo;
 
-            // Pega os elementos de entrada (inputs) de peso e altura
-            const inputPeso = document.getElementById('peso');
-            const inputAltura = document.getElementById('altura');
-            const botaoOlho = document.getElementById('btnPrivado');
+            // Captura os elementos HTML necessários para a manipulação da ocultação
+            const inputPeso = document.getElementById('peso'); // Caixa do peso
+            const inputAltura = document.getElementById('altura'); // Caixa da altura
+            const botaoOlho = document.getElementById('btnPrivado'); // O botão do olho
 
             if (modoPrivadoAtivo) {
-                // Se o modo privado foi ATIVADO:
-                inputPeso.type = "password";   // Transforma o campo em "Senha" (o navegador troca os números por bolinhas)
-                inputAltura.type = "password"; // Transforma a altura em "Senha" também
-                botaoOlho.innerText = "🙈";    // Troca o emoji do botão para um macaco tapando os olhos
+                // Se o modo privado acabou de ser ligado pelo usuário:
+                inputPeso.type = "password";   // Altera o tipo do campo para "Senha" (esconde os números com bolinhas)
+                inputAltura.type = "password"; // Altera a altura para "Senha" (oculta os números com bolinhas)
+                botaoOlho.innerText = "🙈";    // Substitui o emoji do botão pelo macaco com olhos tapados
             } else {
-                // Se o modo privado foi DESATIVADO:
-                inputPeso.type = "number";     // Volta o campo para o formato numérico padrão exposto
-                inputAltura.type = "number";   // Volta a altura para formato numérico
-                botaoOlho.innerText = "👁️";    // Restaura o emoji do olho aberto
-            }
+                // Se o modo privado acabou de ser desligado pelo usuário:
+                inputPeso.type = "number";     // Restaura o campo de peso para o modo numérico visível padrão
+                inputAltura.type = "number";   // Restaura o campo de altura para o modo numérico visível padrão
+                botaoOlho.innerText = "👁️";    // Restaura o emoji para o olho aberto padrão
+            } // Fecha a condicional de verificação do estado
 
-            // Se já tiver um resultado calculado na tela, atualiza o texto dele para esconder ou mostrar o número
+            // Verifica se o usuário já fez algum cálculo de IMC nesta sessão
             if (ultimoImcCalculado !== null) {
+                // Se já calculou, roda a função novamente para atualizar o número grande na tela (esconder ou mostrar)
                 exibirResultado(ultimoImcCalculado, ultimaClassificacaoCalculada);
-            }
+            } // Fecha a verificação do último cálculo
 
-            // Atualiza a lista do histórico na tela para ocultar/exibir os números das linhas
+            // Força a lista lateral do histórico a redesenhar as linhas escondendo ou revelando os IMCs antigos
             atualizarTelaHistorico();
-        }
+        } /* Fecha a função alternarModoPrivado */
 
-        /* Função principal disparada pelo botão "Calcular Agora" */
+        /* Função principal acionada pelo botão "Calcular Agora" */
         function processarIMC() {
+            // Pega o valor textual do campo de peso e o converte em um número decimal (float)
             const peso = parseFloat(document.getElementById('peso').value);
+            // Pega o valor textual do campo de altura e o converte em um número decimal (float)
             const altura = parseFloat(document.getElementById('altura').value);
 
+            // Validação de dados: Se peso ou altura não forem números válidos ou forem menores/iguais a zero:
             if (!peso || !altura || peso <= 0 || altura <= 0) {
-                alert("Por favor, preencha os campos com valores válidos!");
-                return;
-            }
+                alert("Por favor, preencha os campos com valores válidos!"); // Exibe alerta pop-up de aviso
+                return; // Interrompe o processamento do código da função imediatamente neste ponto
+            } // Fecha a validação de segurança
 
+            // Aplica a fórmula matemática padrão do IMC: Peso dividido pela altura elevada ao quadrado
             const imc = peso / (altura * altura);
+            // Dispara a função 'obterClassificacao' para descobrir em qual faixa do dicionário o número calculado cai
             const classificacao = obterClassificacao(imc);
 
-            // Guarda os resultados nas variáveis globais antes de exibir
+            // Alimenta as duas variáveis globais com as respostas para uso posterior do botão do olho
             ultimoImcCalculado = imc;
             ultimaClassificacaoCalculada = classificacao;
 
+            // Dispara a atualização visual do painel de resultado passando os dados gerados
             exibirResultado(imc, classificacao);
+            // Dispara o salvamento e armazenamento persistente deste cálculo na memória interna do navegador
             salvarNoHistorico(imc, classificacao);
-        }
+        } /* Fecha a função processarIMC */
 
-        /* Confere o número do IMC e devolve a categoria certa do dicionário dadosIMC */
+        /* Função avaliadora do número do IMC que retorna o sub-objeto correto do dicionário central */
         function obterClassificacao(imc) {
-            if (imc < 18.5) return dadosIMC.abaixo;
-            if (imc < 25) return dadosIMC.normal;
-            if (imc < 30) return dadosIMC.sobrepeso;
-            return dadosIMC.obesidade;
-        }
+            if (imc < 18.5) return dadosIMC.abaixo;    // Caso o IMC seja menor que 18.5, retorna a estrutura de magreza
+            if (imc < 25) return dadosIMC.normal;       // Caso seja menor que 25, retorna a estrutura de peso ideal
+            if (imc < 30) return dadosIMC.sobrepeso;    // Caso seja menor que 30, retorna a estrutura de sobrepeso
+            return dadosIMC.obesidade;                  // Se for maior ou igual a 30, cai direto e retorna a estrutura de obesidade
+        } /* Fecha a função obterClassificacao */
 
-        /* Atualiza o HTML e o CSS do painel de respostas levando em conta se a privacidade está ativa */
+        /* Função encarregada de manipular e injetar as propriedades visuais no painel de respostas HTML */
         function exibirResultado(imc, classe) {
-            const box = document.getElementById('resultBox');
-            const badge = document.getElementById('resultBadge');
-            const value = document.getElementById('resultValue');
-            const text = document.getElementById('resultText');
-            const avatar = document.getElementById('resultAvatar');
+            // Captura todos os nós/elementos do painel de resultado através de seus IDs exclusivos
+            const box = document.getElementById('resultBox'); // O painel geral oculto
+            const badge = document.getElementById('resultBadge'); // A etiqueta textual de status
+            const value = document.getElementById('resultValue'); // O número grande do IMC
+            const text = document.getElementById('resultText'); // A frase de conselho médico
+            const avatar = document.getElementById('resultAvatar'); // O elemento do boneco (emoji)
 
-            box.style.display = "block"; // Faz a caixa surgir na tela
-            box.style.backgroundColor = classe.cor + "15"; // Aplica fundo colorido transparente
+            box.style.display = "block"; // Altera a propriedade display de 'none' para 'block' fazendo a caixa surgir
+            box.style.backgroundColor = classe.cor + "15"; // Mescla a cor do status com opacidade hexadecimal "15" no fundo
 
-            badge.style.backgroundColor = classe.cor;
-            badge.innerText = classe.texto;
-            text.innerText = classe.msg;
-            avatar.innerText = classe.avatar; // Define o bonequinho da categoria
+            badge.style.backgroundColor = classe.cor; // Aplica a cor sólida do status no fundo da etiqueta
+            badge.innerText = classe.texto; // Escreve o nome da categoria na etiqueta (Ex: Peso ideal)
+            text.innerText = classe.msg; // Escreve a frase médica explicativa correspondente
+            avatar.innerText = classe.avatar; // Injeta o emoji/boneco selecionado para o grupo de peso
 
-            /* NOVO: Validação do Modo Privado no Painel de Resultado */
+            // Avalia o status da privacidade para ocultar ou exibir o valor final do IMC
             if (modoPrivadoAtivo) {
-                value.innerText = "*,*"; // Se a privacidade estiver ativa, joga um texto genérico escondendo o número
-                value.style.color = "var(--text-muted)"; // Usa uma cor cinza neutra para despistar
+                // Se o modo privado estiver ligado:
+                value.innerText = "*,*"; // Substitui o número por uma máscara de caracteres genérica
+                value.style.color = "var(--text-muted)"; // Altera a cor do texto para o cinza discreto padrão
             } else {
-                value.innerText = imc.toFixed(1); // Se estiver público, mostra o número do IMC real (Ex: 22.4)
-                value.style.color = classe.cor;   // Aplica a cor do status no número grande
-            }
-        }
+                // Se o modo privado estiver desligado:
+                value.innerText = imc.toFixed(1); // Exibe o número real do IMC limitando a apenas 1 casa decimal (.toFixed)
+                value.style.color = classe.cor; // Restaura a cor de destaque da categoria no número grande
+            } // Fecha a condicional de exibição de privacidade
+        } /* Fecha a função exibirResultado */
 
         // ================= SISTEMA DE HISTÓRICO (LOCALSTORAGE) =================
 
-        /* Salva a nova medição na memória interna do navegador */
+        /* Função que insere o novo registro calculado de IMC no banco de dados local do navegador */
         function salvarNoHistorico(imc, classe) {
+            /* Acessa a memória local buscando pela chave 'historicoIMC'. Como o LocalStorage só aceita textos brutos, 
+               o JSON.parse converte a string de lá de volta em um Array manipulável. Se der nulo, cria uma lista vazia [] */
             let historico = JSON.parse(localStorage.getItem('historicoIMC')) || [];
 
+            // Monta um objeto JavaScript compacto contendo todas as propriedades da consulta do usuário
             const novoItem = {
-                imc: imc.toFixed(1), // O histórico SEMPRE grava o número real na memória (para não estragar os dados)
-                status: classe.texto,
-                avatar: classe.avatar,
-                data: new Date().toLocaleDateString('pt-BR')
-            };
+                imc: imc.toFixed(1), // Salva o número do IMC puro original sempre com 1 casa decimal na base de dados
+                status: classe.texto, // Grava o nome por extenso da classificação
+                avatar: classe.avatar, // Grava o emoji/boneco utilizado
+                data: new Date().toLocaleDateString('pt-BR') // Captura o horário e cria a data atual no formato DD/MM/AAAA
+            }; /* Fecha a estrutura do objeto novoItem */
 
-            historico.unshift(novoItem); // Insere no topo da lista
-            if (historico.length > 5) historico.pop(); // Mantém apenas os 5 mais recentes
-            localStorage.setItem('historicoIMC', JSON.stringify(historico)); // Transforma em texto e salva
+            // O comando 'unshift' adiciona o objeto recém-criado no ÍNDICE ZERO (primeira posição) da lista de históricos
+            historico.unshift(novoItem);
+            // Regra de armazenamento: Se o histórico passar a reter mais de 5 itens no Array:
+            if (historico.length > 5) historico.pop(); // O comando '.pop()' elimina o último registro (o mais antigo da lista)
 
-            atualizarTelaHistorico(); // Redesenha o painel lateral
-        }
+            /* Salva o Array atualizado de volta na memória física do navegador. 
+               Como só aceita texto, o JSON.stringify converte o Array de objetos em uma string JSON unificada */
+            localStorage.setItem('historicoIMC', JSON.stringify(historico));
 
-        /* Lê os dados da memória e constrói a lista na tela, aplicando a regra de ocultação se necessário */
+            // Chama a renderização do histórico para atualizar e desenhar as modificações na tela lateral imediatamente
+            atualizarTelaHistorico();
+        } /* Fecha a função salvarNoHistorico */
+
+        /* Função reconstrutora da interface de lista do histórico a partir dos dados do LocalStorage */
         function atualizarTelaHistorico() {
-            const lista = document.getElementById('historyList');
-            const historico = JSON.parse(localStorage.getItem('historicoIMC')) || [];
+            const lista = document.getElementById('historyList'); // Captura a tag de lista <ul> da tela
+            const historico = JSON.parse(localStorage.getItem('historicoIMC')) || []; // Lê e converte o histórico salvo
 
-            lista.innerHTML = ""; // Limpa a lista antiga da tela
+            lista.innerHTML = ""; // Limpa qualquer conteúdo ou tags HTML que estivessem sobressalentes dentro da lista ul
 
+            // Avalia se o tamanho da lista do histórico retornou zerado da memória
             if (historico.length === 0) {
+                // Escreve uma linha única textuada em itálico informando a ausência de dados salvos
                 lista.innerHTML = `<li style="color: var(--text-muted); font-style: italic; font-size: 14px;">Nenhum cálculo recente encontrado.</li>`;
-                return;
-            }
+                return; // Encerra o fluxo da função preventivamente aqui
+            } // Fecha a verificação de histórico vazio
 
-            // Loop que passa de item em item montando o HTML de cada linha
+            /* Executa um laço de repetição (loop) percorrendo item por item armazenado dentro do Array do histórico */
             historico.forEach(item => {
-                /* NOVO: Define se o número do IMC vai aparecer explícito ou coberto por asteriscos */
+                /* Verifica o estado global do Modo Privado para decidir como montar a string do IMC da linha */
                 let imcExibido = modoPrivadoAtivo ? "***" : `IMC: ${item.imc}`;
 
+                /* Injeta e concatena (+=) uma nova estrutura de item de lista (li) no HTML interno da nossa tag ul.
+                   Utiliza template literals (crases) para embutir as propriedades textuais do histórico dinamicamente */
                 lista.innerHTML += `
-                <li class="history-item">
-                    <div>
-                        <strong>${item.avatar} ${imcExibido}</strong> <br>
-                        <small style="color: var(--text-muted);">${item.status}</small>
-                    </div>
-                    <span style="color: var(--text-muted); font-size: 12px;">${item.data}</span>
-                </li>
-            `;
-            });
-        }
+                    <li class="history-item">
+                        <div>
+                            <strong>${item.avatar} ${imcExibido}</strong> <br>
+                            <small style="color: var(--text-muted);">${item.status}</small>
+                        </div>
+                        <span style="color: var(--text-muted); font-size: 12px;">${item.data}</span>
+                    </li>
+                `; // Fecha o bloco de injeção de string HTML
+            }); // Fecha o laço de repetição forEach
+        } /* Fecha a função atualizarTelaHistorico */
 
-        /* Apaga permanentemente a chave de histórico do computador */
+        /* Função responsável por apagar os registros de histórico sob demanda do usuário */
         function limparHistorico() {
-            localStorage.removeItem('historicoIMC');
-            atualizarTelaHistorico();
-        }
+            localStorage.removeItem('historicoIMC'); // Remove a chave completa 'historicoIMC' do LocalStorage do navegador
+            atualizarTelaHistorico(); // Atualiza a tela (que cairá automaticamente na verificação de tamanho zero)
+        } /* Fecha a função limparHistorico */
     </script>
-
 </body>
 
 </html>
